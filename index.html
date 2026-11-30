@@ -1632,7 +1632,7 @@ body:not(.landing) #allHead:not([hidden])+#list.grid>.sl-info,body:not(.landing)
     <h2>Vous achetez, vous vendez, vous travaillez et vous pouvez trouvez <em>près de vous.</em></h2>
     <p>Des milliers d'annonces, des produits de qualité, des vendeurs de confiance.<br>Tout en <b>un seul endroit</b>.</p>
     <div class="slogan">Des bonnes affaires<br>près de chez vous !</div>
-    <button type="button" class="esp-btn" id="esvBtn" hidden aria-label="Ouvrir l'Espace vendeur"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12l3-8h22l3 8z"/><path d="M4 12v15h24V12"/><path d="M13 27v-8h6v8"/></svg><span><small>Espace</small><b>vendeur</b></span></button>
+    <button type="button" class="esp-btn" id="esvBtn" hidden aria-label="Ouvrir Géré client"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 12l3-8h22l3 8z"/><path d="M4 12v15h24V12"/><path d="M13 27v-8h6v8"/></svg><span><small>Géré</small><b>client</b></span></button>
     <button type="button" class="esp-btn" id="espBtn" hidden aria-label="Ouvrir l'Espace client"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 7h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M24 12h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2v4l-4.500-4H14"/></svg><span><small>Espace</small><b>client</b></span></button>
     <form id="searchForm">
       <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -1991,35 +1991,15 @@ body:not(.landing) #allHead:not([hidden])+#list.grid>.sl-info,body:not(.landing)
     <div id="espList"></div>
   </section>
 </div></div>
-<div class="mask" id="mEsv"><div class="box esp" role="dialog" aria-modal="true" aria-label="Espace vendeur">
+<div class="mask" id="mEsv"><div class="box esp" role="dialog" aria-modal="true" aria-label="Géré client">
   <button class="x" data-close aria-label="Fermer">×</button>
   <div class="esp-head">
-    <span class="esp-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M2 12l3-8h22l3 8z"/><path d="M4 12v15h24V12"/><path d="M13 27v-8h6v8"/></svg></span>
-    <div><h2>Espace <em>vendeur</em></h2><p class="esp-sub">Retrouvez les autres vendeurs, échangez avec eux et discutez dans le salon.</p></div>
+    <span class="esp-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.800 3-6 6.500-6s6.500 2.200 6.500 6"/><path d="M16 4.500a3.500 3.500 0 0 1 0 7M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg></span>
+    <div><h2>Géré <em>client</em></h2><p class="esp-sub">Vos clients, leurs besoins et les produits qu'ils cherchent.</p></div>
   </div>
-  <div class="esp-tabs" role="tablist" aria-label="Espace vendeur">
-    <button type="button" data-t="salon" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>Salon</button>
-    <button type="button" data-t="annuaire"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l2-6h14l2 6z"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Annuaire des vendeurs</button>
-    <button type="button" data-t="prives"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Messages privés</button>
-  </div>
-  <section id="esvSalon">
-    <div class="esp-split">
-      <aside class="esp-side" aria-label="Liste des vendeurs">
-        <div class="esp-side-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.800 3-6 6.500-6s6.500 2.200 6.500 6"/><path d="M16 4.500a3.500 3.500 0 0 1 0 7M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg></span><b id="esvSideT">Vendeurs</b><span class="esp-count" id="esvCount">0</span></div>
-        <input type="search" id="esvWho" placeholder="Rechercher un vendeur…" aria-label="Rechercher un vendeur">
-        <div id="esvPeople"></div>
-        <button type="button" class="esp-all" id="esvAll" hidden>Voir tous les vendeurs</button>
-      </aside>
-      <div class="esp-chat">
-        <div class="esp-chat-h"><span class="esp-av big" aria-hidden="true">💬</span><div><b>Salon des vendeurs</b><small id="esvOnl">Tout le monde peut écrire ici</small></div></div>
-        <div id="esvMsgs" aria-live="polite"></div>
-        <form id="esvForm"><div class="esp-emo" id="esvEmo" hidden></div><button type="button" class="esp-emob" id="esvEmoB" aria-label="Ajouter un emoji">☺</button><textarea id="esvText" rows="1" maxlength="500" placeholder="Écrivez votre message…" aria-label="Votre message au salon"></textarea><button class="btn cta" id="esvSend" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg></button></form>
-        <p class="msg" id="esvErr" role="status"></p>
-      </div>
-    </div>
-  </section>
-  <section id="esvAnnuaire" hidden>
-    <input class="esp-filter" id="esvFilter" type="search" placeholder="Chercher un vendeur : nom, ville, produit…" aria-label="Chercher un vendeur">
+  <section id="esvAnnuaire">
+    <input class="esp-filter" id="esvFilter" type="search" placeholder="Chercher un client, un besoin, un produit…" aria-label="Chercher un client">
+    <p class="gc-count" id="esvCount" role="status"></p>
     <div id="esvList"></div>
   </section>
 </div></div>
@@ -5997,194 +5977,83 @@ body:not(.landing) .ad .meta,.crow-l>.ad .meta,#allHead:not([hidden])+#list>.ad 
   setInterval(() => { if (isOpenEsp() && E.tab === 'salon' && user && !document.hidden) loadSalon(false); }, 5000);
 })();
 
-/* ===== Espace vendeur : salon (table ann_salon_vendeurs) + annuaire des vendeurs (ann_boutiques) + messages privés ===== */
+/* ===== Géré client (compte propriétaire) : clients, leurs besoins et les produits qu'ils cherchent ===== */
 (function () {
-  const TB = 'ann_salon_vendeurs';
-  const E = { tab: 'salon', msgs: [], busy: false, sig: '', ok: true, shops: [], people: {}, list: [], online: new Set(), pres: false, all: false };
+  const G = { rows: [], busy: false, sig: '' };
   const me = () => user && user.id;
-  const myName = () => { const m = (user && user.user_metadata) || {}; return m.full_name || m.name || 'Vendeur'; };
   const say = m => window.bpSay ? window.bpSay(m) : alert(m);
-  const isVendor = () => (accountRole() || roleGet()) === 'vendeur';
-  const AVC = ['#0f7a4f', '#2f7fe0', '#a2501a', '#8e44ad', '#c0392b', '#00838f', '#6d4c41', '#ad1457'];
-  const hhmm = iso => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-  const sameDay = (a, b) => a.toDateString() === b.toDateString();
-  const dayLbl = iso => {
-    const d = new Date(iso), n = new Date(), y = new Date(); y.setDate(n.getDate() - 1);
-    if (sameDay(d, n)) return "Aujourd'hui"; if (sameDay(d, y)) return 'Hier';
-    const t = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1);
-  };
+  const isVendor = () => !!user && accountRole() === 'vendeur';
   const isOpenEsv = () => $('mEsv').classList.contains('open');
   const syncBtn = () => { const b = $('esvBtn'); if (b) b.hidden = !isVendor(); };
   syncBtn(); setInterval(syncBtn, 1500);
 
-  function setTab(t) {
-    E.tab = t;
-    document.querySelectorAll('#mEsv .esp-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    $('esvSalon').hidden = t !== 'salon'; $('esvAnnuaire').hidden = t !== 'annuaire';
-  }
-
-  /* ----- Salon ----- */
-  const errMsg = e => {
-    const s = ((e && e.code) || '') + ' ' + ((e && e.message) || '');
-    if (/42P01|relation|schema cache|ann_salon_vendeurs/i.test(s)) return "Le salon n'est pas encore activé. Revenez bientôt !";
-    if (/42501|row-level|permission|policy/i.test(s)) return "Le salon est réservé aux vendeurs connectés.";
-    return "Impossible de joindre le salon pour le moment. Réessayez.";
-  };
-  const avOf = (uid, nm) => { const p = E.people[uid]; return avatarHtml(p && p.avatar_url, (p && p.nom) || nm); };
-  function renderSalon(scroll) {
-    const box = $('esvMsgs');
-    if (!E.ok) return;
-    if (!E.msgs.length) { box.innerHTML = '<div class="chat-empty">Le salon est vide pour le moment.<br>Soyez le premier à écrire 👋</div>'; return; }
-    const atEnd = scroll || box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-    let last = '';
-    box.innerHTML = E.msgs.map(m => {
-      const dk = new Date(m.cree_le).toDateString(), sep = dk !== last ? `<div class="esp-dsep">${esc(dayLbl(m.cree_le))}</div>` : ''; last = dk;
-      const mine = m.user_id === me(), nm = m.nom || 'Vendeur';
-      const act = mine ? `<button type="button" class="esv-del" data-id="${esc(m.id)}">Supprimer</button>`
-                       : `<button type="button" class="esv-pv" data-u="${esc(m.user_id)}" data-n="${esc(nm)}">Écrire en privé</button>`;
-      const col = AVC[[...nm].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % AVC.length];
-      return sep + `<div class="esp-m ${mine ? 'me' : 'you'}"><span class="esp-av">${avOf(m.user_id, nm)}</span><div class="esp-col"><div class="esp-meta">${mine ? '' : `<b style="color:${col}">${esc(nm)}</b>`}<time>${esc(hhmm(m.cree_le))}</time></div><div class="esp-b">${esc(m.texte)}</div><div class="esp-act">${act}</div></div></div>`;
-    }).join('');
-    if (atEnd) box.scrollTop = box.scrollHeight;
-  }
-  async function loadSalon(scroll) {
-    if (!user || !sbReady) return;
-    try {
-      const { data, error } = await SB.from(TB).select('*').order('cree_le', { ascending: false }).limit(100);
-      if (error) throw error;
-      E.ok = true; $('esvForm').style.display = ''; $('esvErr').textContent = '';
-      const list = (data || []).reverse(), sig = list.length + ':' + (list.length ? list[list.length - 1].id : '');
-      if (sig === E.sig && !scroll) return;
-      E.msgs = list; E.sig = sig; renderSalon(scroll);
-    } catch (e) {
-      E.ok = false; $('esvForm').style.display = 'none';
-      $('esvMsgs').innerHTML = `<div class="chat-empty">${esc(errMsg(e))}</div>`;
-    }
-  }
-  $('esvMsgs').addEventListener('click', async e => {
-    const pv = e.target.closest('.esv-pv'), del = e.target.closest('.esv-del');
-    if (pv) { close('mEsv'); window.openChat && window.openChat({ id: '', user_id: pv.dataset.u, titre: 'Espace vendeur', nom: pv.dataset.n }); return; }
-    if (del) {
-      try { const { error } = await SB.from(TB).delete().eq('id', del.dataset.id); if (error) throw error; } catch (x) { $('esvErr').textContent = errMsg(x); return; }
-      E.sig = ''; loadSalon(false);
-    }
-  });
-  $('esvForm').onsubmit = async e => {
-    e.preventDefault();
-    const t = $('esvText').value.trim(); if (!t || E.busy || !user) return;
-    E.busy = true; $('esvSend').disabled = true; $('esvErr').textContent = '';
-    try {
-      const { error } = await SB.from(TB).insert({ user_id: me(), nom: myName(), texte: t.slice(0, 500) });
-      if (error) throw error;
-      $('esvText').value = ''; E.sig = ''; await loadSalon(true);
-    } catch (x) { $('esvErr').textContent = errMsg(x); }
-    E.busy = false; $('esvSend').disabled = false;
-  };
-  $('esvText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('esvForm').requestSubmit(); } });
-
-  /* ----- Annuaire des vendeurs ----- */
-  function renderShops() {
+  function render() {
     const q = norm($('esvFilter').value.trim()), box = $('esvList');
-    const rows = E.shops.filter(s => !q || norm((s.nom || '') + ' ' + (s.ville || '') + ' ' + (s.vend || '')).includes(q));
-    if (!rows.length) { box.innerHTML = '<div class="chat-empty">' + (q ? 'Aucun vendeur ne correspond.' : 'Aucun autre vendeur pour le moment.') + '</div>'; return; }
-    box.innerHTML = rows.map(s => {
-      const nom = s.nom || 'Vendeur';
-      return `<article class="esp-card"><div class="esv-who"><span class="esv-av">${avatarHtml(s.avatar_url, nom)}</span><div><h3>${esc(nom)}</h3>${s.ville ? `<p>📍 ${esc(s.ville)}</p>` : ''}</div></div>
-        ${s.vend ? `<p>Vend : ${esc(String(s.vend).replace(/\s+/g, ' ').trim().slice(0, 140))}</p>` : ''}
-        <div class="by"><span></span><button type="button" class="btn alt esv-pv2" data-u="${esc(s.user_id)}" data-n="${esc(nom)}">Écrire en privé</button></div></article>`;
+    const rows = G.rows.filter(c => !q || norm(c.nom + ' ' + (c.region || '') + ' ' + (c.cherche || '') + ' ' + c.cmd.map(x => x.titre).join(' ') + ' ' + c.rech.join(' ')).includes(q));
+    $('esvCount').textContent = rows.length + (rows.length > 1 ? ' clients' : ' client');
+    if (!rows.length) { box.innerHTML = '<div class="chat-empty">' + (q ? 'Aucun client ne correspond.' : 'Aucun client pour le moment.') + '</div>'; return; }
+    box.innerHTML = rows.map(c => {
+      const needs = [];
+      if (c.cherche) needs.push(`<div class="gc-l"><span>Besoin</span><b>${esc(c.cherche)}</b></div>`);
+      if (c.cmd.length) needs.push(`<div class="gc-l"><span>Commandes</span><div class="gc-chips">${c.cmd.slice(0, 6).map(x => `<em>${esc(x.titre || 'Commande')}${x.prix != null && x.prix !== '' ? ' · ' + esc(money(x.prix)) : ''}</em>`).join('')}</div></div>`);
+      if (c.rech.length) needs.push(`<div class="gc-l"><span>Produits cherchés</span><div class="gc-chips">${c.rech.slice(0, 8).map(t => `<em>${esc(t)}</em>`).join('')}</div></div>`);
+      if (!needs.length) needs.push('<p class="gc-none">Aucun besoin indiqué pour le moment.</p>');
+      return `<article class="esp-card"><div class="esv-who"><span class="esv-av">${avatarHtml(c.avatar_url, c.nom)}</span><div><h3>${esc(c.nom)}</h3>${c.region ? `<p>📍 ${esc(c.region)}</p>` : ''}${c.last ? `<p><small>${esc(ago(c.last))}</small></p>` : ''}</div></div>
+        ${needs.join('')}
+        <div class="by"><span></span><button type="button" class="btn alt gc-w" data-u="${esc(c.user_id)}" data-n="${esc(c.nom)}" data-t="${esc(c.rech[0] || (c.cmd[0] && c.cmd[0].titre) || c.cherche || '')}">Écrire</button></div></article>`;
     }).join('');
   }
-  async function loadShops() {
-    const box = $('esvList'); box.innerHTML = '<div class="chat-empty">Chargement…</div>';
+
+  async function load() {
+    if (!isVendor() || !sbReady || G.busy) return;
+    G.busy = true;
+    if (!G.rows.length) $('esvList').innerHTML = '<div class="chat-empty">Chargement…</div>';
     try {
-      const { data, error } = await SB.from('ann_boutiques').select('user_id,nom,avatar_url,ville,vend').limit(500);
-      if (error) throw error;
-      E.shops = (data || []).filter(s => s.user_id && s.user_id !== me()); renderShops();
-    } catch (e) { box.innerHTML = '<div class="chat-empty">Impossible de charger les vendeurs pour le moment.</div>'; }
+      let rc = await SB.from('ann_clients').select('user_id,nom,avatar_url,region,cherche').limit(500);
+      if (rc.error) rc = await SB.from('ann_clients').select('user_id,nom,avatar_url,region').limit(500);
+      if (rc.error) throw rc.error;
+      const [ra, rr] = await Promise.all([
+        SB.from('ann_annonces').select('user_id,role,titre,prix,cree_le').eq('statut', 'valide').order('cree_le', { ascending: false }).limit(1000),
+        Promise.resolve(SB.from('ann_recherches').select('client_id,client_nom,terme,cree_le').order('cree_le', { ascending: false }).limit(1000)).catch(() => ({ data: [] }))]);
+      const sh = await sellerIds(), map = {};
+      const get = (id, nom) => map[id] || (map[id] = { user_id: id, nom: nom || 'Client', avatar_url: '', region: '', cherche: '', cmd: [], rech: [], last: '' });
+      (rc.data || []).forEach(c => { if (c.user_id && c.user_id !== me()) Object.assign(get(c.user_id, c.nom), { nom: c.nom || 'Client', avatar_url: c.avatar_url, region: c.region, cherche: c.cherche || '' }); });
+      (ra.data || []).forEach(a => { if (a.user_id && a.user_id !== me() && !isSellerAd(a, sh)) { const c = get(a.user_id); c.cmd.push(a); if (!c.last || a.cree_le > c.last) c.last = a.cree_le; } });
+      ((rr && rr.data) || []).forEach(x => { if (x.client_id && x.client_id !== me()) { const c = get(x.client_id, x.client_nom), t = String(x.terme || '').trim(); if (t && !c.rech.some(y => y.toLowerCase() === t.toLowerCase())) c.rech.push(t); if (!c.last || x.cree_le > c.last) c.last = x.cree_le; } });
+      G.rows = Object.values(map).sort((a, b) => String(b.last || '').localeCompare(String(a.last || '')) || a.nom.localeCompare(b.nom, 'fr'));
+      render();
+    } catch (e) { $('esvList').innerHTML = '<div class="chat-empty">Impossible de charger les clients pour le moment.</div>'; }
+    G.busy = false;
   }
-  $('esvFilter').addEventListener('input', renderShops);
+
+  $('esvFilter').addEventListener('input', render);
   $('esvList').addEventListener('click', e => {
-    const b = e.target.closest('.esv-pv2'); if (!b) return;
-    close('mEsv'); window.openChat && window.openChat({ id: '', user_id: b.dataset.u, titre: 'Espace vendeur', nom: b.dataset.n });
+    const b = e.target.closest('.gc-w'); if (!b) return;
+    const nom = b.dataset.n, t = b.dataset.t;
+    close('mEsv');
+    window.openChat && window.openChat({ id: '', user_id: b.dataset.u, titre: t ? 'Recherche : ' + t : 'Bustoplay', nom, prefill: t ? 'Bonjour ' + nom + ', vous cherchez « ' + t + ' » ? Je peux vous proposer ce qu\'il vous faut.' : 'Bonjour ' + nom + ', que cherchez-vous ? Je peux vous aider.' });
   });
-
-  /* ----- Liste des clients (panneau de gauche) + présence « En ligne » ----- */
-  const isMob = () => true;
-  function renderPeople() {
-    const box = $('esvPeople'); if (!box) return;
-    const q = norm($('esvWho').value.trim());
-    const rows = E.list.filter(p => p.user_id !== me() && (!q || norm((p.nom || '') + ' ' + (p.ville || '')).includes(q)));
-    rows.sort((a, b) => (E.online.has(b.user_id) - E.online.has(a.user_id)) || String(a.nom || '').localeCompare(String(b.nom || ''), 'fr'));
-    const nOn = [...E.online].filter(u => u !== me()).length;
-    $('esvSideT').textContent = E.pres ? 'Vendeurs en ligne' : 'Vendeurs';
-    $('esvCount').textContent = E.pres ? nOn : rows.length;
-    $('esvOnl').textContent = E.pres ? (nOn ? nOn + (nOn > 1 ? ' autres vendeurs en ligne' : ' autre vendeur en ligne') : 'Vous êtes seul(e) en ligne pour le moment') : 'Tout le monde peut écrire ici';
-    const shown = (E.all || q || isMob()) ? rows : rows.slice(0, 6);
-    box.innerHTML = shown.length ? shown.map(p => {
-      const on = E.online.has(p.user_id), nm = p.nom || 'Vendeur';
-      const sub = E.pres ? `<small class="${on ? 'on' : ''}">${on ? 'En ligne' : 'Hors ligne'}</small>` : (p.ville ? `<small>${esc(p.ville)}</small>` : '');
-      return `<button type="button" class="esp-p" data-u="${esc(p.user_id)}" data-n="${esc(nm)}" title="Écrire en privé à ${esc(nm)}"><span class="esp-av ${E.pres && on ? 'on' : ''}">${avatarHtml(p.avatar_url, nm)}</span><span class="esp-pn"><b>${esc(nm)}</b>${sub}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
-    }).join('') : '<div class="chat-empty">' + (q ? 'Aucun vendeur trouvé.' : 'Aucun autre vendeur pour le moment.') + '</div>';
-    const more = !q && !isMob() && rows.length > 6;
-    $('esvAll').hidden = !more; $('esvAll').textContent = E.all ? 'Réduire la liste' : 'Voir tous les vendeurs (' + rows.length + ')';
-  }
-  async function loadPeople() {
-    if (!user || !sbReady) return;
-    try {
-      const { data, error } = await SB.from('ann_boutiques').select('user_id,nom,avatar_url,ville').limit(300);
-      if (error) throw error;
-      E.list = data || []; E.people = {}; E.list.forEach(p => E.people[p.user_id] = p);
-      renderPeople(); if (E.msgs.length) renderSalon(false);
-    } catch (e) { $('esvPeople').innerHTML = '<div class="chat-empty">Liste des vendeurs indisponible pour le moment.</div>'; }
-  }
-  let pch = null;
-  function joinPresence() {
-    if (pch || !user || !sbReady || !SB.channel) return;
-    try {
-      pch = SB.channel('bp-espace-vendeur', { config: { presence: { key: me() } } });
-      pch.on('presence', { event: 'sync' }, () => { E.online = new Set(Object.keys(pch.presenceState())); E.pres = true; renderPeople(); });
-      pch.subscribe(st => { if (st === 'SUBSCRIBED') pch.track({ t: Date.now() }); });
-    } catch (e) { pch = null; }
-  }
-  function leavePresence() {
-    if (!pch) return;
-    try { SB.removeChannel(pch); } catch (e) {}
-    pch = null; E.online = new Set(); E.pres = false;
-  }
-  setInterval(() => { if (pch && !isOpenEsv()) leavePresence(); }, 3000);
-  $('esvWho').addEventListener('input', renderPeople);
-  $('esvAll').onclick = () => { E.all = !E.all; renderPeople(); };
-  $('esvPeople').addEventListener('click', e => {
-    const b = e.target.closest('.esp-p'); if (!b) return;
-    close('mEsv'); window.openChat && window.openChat({ id: '', user_id: b.dataset.u, titre: 'Espace vendeur', nom: b.dataset.n });
-  });
-
-  /* ----- Emojis ----- */
-  const EMO = ['😀','😂','😍','👍','🙏','👋','🎉','❤️','🔥','😊','🤝','👌','😅','🤔','😢','💯'];
-  $('esvEmo').innerHTML = EMO.map(x => `<button type="button" data-e="${x}" aria-label="${x}">${x}</button>`).join('');
-  $('esvEmoB').onclick = ev => { ev.stopPropagation(); $('esvEmo').hidden = !$('esvEmo').hidden; };
-  $('esvEmo').addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-e]'); if (!b) return;
-    const t = $('esvText'), a = t.selectionStart == null ? t.value.length : t.selectionStart, z = t.selectionEnd == null ? a : t.selectionEnd;
-    if ((t.value.length + b.dataset.e.length) <= 500) { t.value = t.value.slice(0, a) + b.dataset.e + t.value.slice(z); t.selectionStart = t.selectionEnd = a + b.dataset.e.length; }
-    $('esvEmo').hidden = true; t.focus();
-  });
-  document.addEventListener('click', ev => { const m = $('esvEmo'); if (m && !m.hidden && !ev.target.closest('#esvEmo')) m.hidden = true; });
-
-  /* ----- Ouverture, onglets, actualisation ----- */
   $('esvBtn').onclick = () => {
-    if (!user) { say("Connectez-vous avec votre profil Vendeur pour entrer dans l'Espace vendeur."); return; }
-    if (accountRole() !== 'vendeur') { say("L'Espace vendeur est réservé aux profils Vendeur."); return; }
-    setTab('salon'); open('mEsv'); $('esvMsgs').innerHTML = '<div class="chat-empty">Chargement…</div>'; E.sig = ''; loadSalon(true); E.all = false; $('esvWho').value = ''; $('esvEmo').hidden = true; renderPeople(); loadPeople(); joinPresence();
+    if (!user) { say('Connectez-vous avec le compte vendeur pour ouvrir Géré client.'); return; }
+    if (!isVendor()) { say('Géré client est réservé au vendeur du site.'); return; }
+    $('esvFilter').value = ''; open('mEsv'); load();
   };
-  document.querySelectorAll('#mEsv .esp-tabs button').forEach(b => b.onclick = () => {
-    const t = b.dataset.t;
-    if (t === 'prives') { close('mEsv'); const m = $('btnMsg'); if (m) m.click(); return; }
-    setTab(t); if (t === 'salon') { E.sig = ''; loadSalon(true); } else loadShops();
-  });
-  setInterval(() => { if (isOpenEsv() && E.tab === 'salon' && user && !document.hidden) loadSalon(false); }, 5000);
+  setInterval(() => { if (isOpenEsv() && !document.hidden) load(); }, 30000);
 })();
 </script>
+<style id="gereClientV35_6">
+/* ===== v35.6 · Géré client ===== */
+#mEsv #esvAnnuaire{flex:1;min-height:0;overflow-y:auto}
+#mEsv .gc-count{margin:8px 4px 6px;font-size:.84rem;color:var(--muted)}
+#mEsv #esvList{display:grid;gap:10px;padding:2px;max-height:none}
+#mEsv .gc-l{margin-top:8px}
+#mEsv .gc-l>span{display:block;font-size:.74rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ep-o3)}
+#mEsv .gc-l>b{font-size:.95rem}
+#mEsv .gc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#mEsv .gc-chips em{font-style:normal;font-size:.84rem;padding:4px 10px;border-radius:999px;background:var(--ep-peach2);border:1px solid var(--ep-bd);color:var(--ink)}
+#mEsv .gc-none{margin:8px 0 0;font-style:italic}
+#mEsv .esv-who small{color:var(--muted)}
+</style>
 <style id="profilStyleV33c">
 /* ===== v33.2 · Profil vendeur + profil client : style maquette (en-tête orange, pastille « Profil complet », tuiles, carte « À propos », photos, déconnexion) ===== */
 #mShopView .box,#mClientView .box{width:min(440px,94vw);border-radius:26px 0 0 26px;background:var(--surf,#fff);scrollbar-width:thin}
