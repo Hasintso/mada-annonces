@@ -1959,18 +1959,40 @@ body:not(.landing) #allHead:not([hidden])+#list.grid>.sl-info,body:not(.landing)
   <div id="ntBody"></div>
 </div></div>
 
+<div class="mask" id="mNotifC"><div class="box" role="dialog" aria-modal="true" aria-label="Mes notifications">
+  <button class="x" data-close aria-label="Fermer">×</button>
+  <h2>Notifications</h2>
+  <p class="nt-sub">Les nouveautés du vendeur, vos commandes et les réactions à vos publications.</p>
+  <div class="nt-tabs" id="cnTabs" role="tablist" aria-label="Notifications">
+    <button type="button" data-t="new" class="on">Nouveautés</button>
+    <button type="button" data-t="cmd">Mes commandes</button>
+    <button type="button" data-t="rx">Réactions</button>
+  </div>
+  <div id="cnBody"></div>
+</div></div>
+
 <div class="mask" id="mEsp"><div class="box esp" role="dialog" aria-modal="true" aria-label="Espace client">
   <button class="x" data-close aria-label="Fermer">×</button>
   <div class="esp-head">
     <span class="esp-logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 7h16a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><path d="M24 12h2a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-2v4l-4.500-4H14"/></svg></span>
-    <div><h2>Espace <em>client</em></h2><p class="esp-sub">Discutez avec les autres clients et voyez ce qu'ils recherchent.</p></div>
+    <div><h2>Espace <em>client</em></h2><p class="esp-sub">Les produits les mieux notés et les plus aimés, et les discussions entre clients.</p></div>
   </div>
   <div class="esp-tabs" role="tablist" aria-label="Espace client">
-    <button type="button" data-t="salon" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>Salon</button>
+    <button type="button" data-t="top" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.600 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z"/></svg>Meilleurs produits</button>
+    <button type="button" data-t="salon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>Salon</button>
     <button type="button" data-t="besoins"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Ce que cherchent les clients</button>
     <button type="button" data-t="prives"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Messages privés</button>
   </div>
-  <section id="espSalon">
+  <section id="espTop">
+    <div class="tp-sort" id="tpSort" role="tablist" aria-label="Classement">
+      <button type="button" data-s="pop" class="on">🔥 Populaires</button>
+      <button type="button" data-s="note">⭐ Mieux notés</button>
+      <button type="button" data-s="like">❤️ Plus aimés</button>
+      <button type="button" data-s="cmd">🛒 Plus commandés</button>
+    </div>
+    <div id="tpList"></div>
+  </section>
+  <section id="espSalon" hidden>
     <div class="esp-split">
       <aside class="esp-side" aria-label="Liste des clients">
         <div class="esp-side-h"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c0-3.800 3-6 6.500-6s6.500 2.200 6.500 6"/><path d="M16 4.500a3.500 3.500 0 0 1 0 7M18 14.500c2.200.8 3.500 2.700 3.500 5.500"/></svg></span><b id="espSideT">Clients</b><span class="esp-count" id="espCount">0</span></div>
@@ -2634,6 +2656,7 @@ function adCardHtml(a, i) {
       <div class="ph" ${p0 ? `style="background-image:url('${p0}')"` : ''}>${p0 ? '' : 'Pas de photo'}<span class="tag">${esc(a.ann_categories ? a.ann_categories.nom : '')}</span></div>
       <div class="b hasav">${sav}<span class="arl ${rl}">${rl === 'client' ? 'Client' : 'Vendeur'}</span><div class="price">${money(a.prix)}</div><h3>${esc(a.titre)}</h3>
       <div class="meta">${esc(a.ville || 'Madagascar')} · ${ago(a.cree_le)}</div></div>
+      <div class="rx" data-a="${esc(a.id)}">${typeof rxInner === 'function' ? rxInner(a.id) : ''}</div>
       <div class="cact">${cardActions(a, i)}</div>
     </article>`;
 }
@@ -2849,7 +2872,7 @@ function showAd(a) {
       <button type="button" class="chip" id="msgAd" title="Envoyer un message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>Message</button>
       <button type="button" class="chip${cartHas(a.id) ? ' on' : ''}" id="addCart" aria-pressed="${cartHas(a.id)}" title="Mettre dans le panier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.3"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>Panier</button>
     </div></div>
-    <div class="meta" id="sellerLine"></div><div id="avisBox"></div>
+    <div class="meta" id="sellerLine"></div><div class="rx rx-det" data-a="${esc(a.id)}">${typeof rxInner === 'function' ? rxInner(a.id) : ''}</div><div id="avisBox"></div>
     <div class="desc">${esc(a.description)}</div>
     <div class="act">${tel ? `<a class="btn cta" href="tel:${esc(tel)}" style="text-decoration:none">Appeler ${esc(a.telephone)}</a>` : ''}
     ${mine ? '<button class="btn alt" id="editAd">Modifier mon annonce</button><button class="btn danger" id="delAd">Supprimer mon annonce</button>' : ''}</div>`;
@@ -2986,7 +3009,7 @@ const ntKey = () => 'bp_notif_seen_' + (user ? user.id : '');
 function ntSeen() { try { let v = localStorage.getItem(ntKey()); if (!v) { v = new Date().toISOString(); localStorage.setItem(ntKey(), v); } return v; } catch (e) { return new Date().toISOString(); } }
 function ntBadge() { const b = $('notifBadge'), btn = $('btnNotif'); if (!b || !btn) return; b.textContent = ntNewN > 99 ? '99+' : ntNewN; b.hidden = !ntNewN; btn.classList.toggle('ring', ntNewN > 0); }
 function ntMarkSeen() { try { localStorage.setItem(ntKey(), new Date().toISOString()); } catch (e) {} ntNewN = 0; ntBadge(); }
-function ntSync() { const b = $('btnNotif'); if (!b) return; b.hidden = !ntOwner(); if (ntOwner()) setTimeout(ntPoll, 600); else { ntNewN = 0; ntPolled = false; ntBadge(); } }
+function ntSync() { const b = $('btnNotif'); if (!b) return; const cl = !!user && accountRole() === 'client'; b.hidden = !(ntOwner() || cl); b.title = cl ? 'Mes notifications : nouveautés, commandes et réactions' : 'Notifications : commandes et recherches des clients'; if (ntOwner()) setTimeout(ntPoll, 600); else if (cl) setTimeout(() => window.cnPoll && window.cnPoll(), 600); else { ntNewN = 0; ntPolled = false; ntBadge(); } }
 /* Nouvelles commandes de clients depuis la dernière ouverture de la cloche */
 async function ntPoll() {
   if (ntBusy) return;
@@ -3073,7 +3096,7 @@ async function ntRender() {
   }
 }
 document.querySelectorAll('#ntTabs button').forEach(b => b.onclick = () => { ntTab = b.dataset.t; ntRender(); });
-$('btnNotif').onclick = () => { if (!ntOwner()) return; ntSeenAtOpen = ntSeen(); ntTab = 'cmd'; open('mNotif'); ntRender(); ntMarkSeen(); };
+$('btnNotif').onclick = () => { if (!ntOwner()) { if (user && accountRole() === 'client' && window.cnOpen) window.cnOpen(); return; } ntSeenAtOpen = ntSeen(); ntTab = 'cmd'; open('mNotif'); ntRender(); ntMarkSeen(); };
 try { ntSync(); } catch (e) {}
 
 /* « Déposer une annonce » : 1) on choisit Vente / Confie / Musics / Création, 2) on voit les champs adaptés */
@@ -5785,7 +5808,7 @@ body:not(.landing) .ad .meta,.crow-l>.ad .meta,#allHead:not([hidden])+#list>.ad 
 /* ===== Espace client : salon commun (table ann_salon) + besoins des clients + accès aux messages privés ===== */
 (function () {
   const TB = 'ann_salon';
-  const E = { tab: 'salon', msgs: [], busy: false, sig: '', ok: true, needs: [], people: {}, list: [], online: new Set(), pres: false, all: false };
+  const E = { tab: 'top', msgs: [], busy: false, sig: '', ok: true, needs: [], people: {}, list: [], online: new Set(), pres: false, all: false };
   const me = () => user && user.id;
   const myName = () => { const m = (user && user.user_metadata) || {}; return m.full_name || m.name || 'Client'; };
   const say = m => window.bpSay ? window.bpSay(m) : alert(m);
@@ -5806,7 +5829,7 @@ body:not(.landing) .ad .meta,.crow-l>.ad .meta,#allHead:not([hidden])+#list>.ad 
   function setTab(t) {
     E.tab = t;
     document.querySelectorAll('#mEsp .esp-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-    $('espSalon').hidden = t !== 'salon'; $('espBesoins').hidden = t !== 'besoins';
+    $('espTop').hidden = t !== 'top'; $('espSalon').hidden = t !== 'salon'; $('espBesoins').hidden = t !== 'besoins';
   }
 
   /* ----- Salon ----- */
@@ -5967,12 +5990,12 @@ body:not(.landing) .ad .meta,.crow-l>.ad .meta,#allHead:not([hidden])+#list>.ad 
   $('espBtn').onclick = () => {
     if (!user) { say("Connectez-vous avec votre profil Client pour entrer dans l'Espace client."); return; }
     if (accountRole() !== 'client') { say("L'Espace client est réservé aux profils Client."); return; }
-    setTab('salon'); open('mEsp'); $('espMsgs').innerHTML = '<div class="chat-empty">Chargement…</div>'; E.sig = ''; loadSalon(true); E.all = false; $('espWho').value = ''; $('espEmo').hidden = true; renderPeople(); loadPeople(); joinPresence();
+    setTab('top'); open('mEsp'); window.bpLoadTop && window.bpLoadTop(); $('espMsgs').innerHTML = '<div class="chat-empty">Chargement…</div>'; E.sig = ''; loadSalon(true); E.all = false; $('espWho').value = ''; $('espEmo').hidden = true; renderPeople(); loadPeople(); joinPresence();
   };
   document.querySelectorAll('#mEsp .esp-tabs button').forEach(b => b.onclick = () => {
     const t = b.dataset.t;
     if (t === 'prives') { close('mEsp'); const m = $('btnMsg'); if (m) m.click(); return; }
-    setTab(t); if (t === 'salon') { E.sig = ''; loadSalon(true); } else loadNeeds();
+    setTab(t); if (t === 'top') { window.bpLoadTop && window.bpLoadTop(); } else if (t === 'salon') { E.sig = ''; loadSalon(true); } else loadNeeds();
   });
   setInterval(() => { if (isOpenEsp() && E.tab === 'salon' && user && !document.hidden) loadSalon(false); }, 5000);
 })();
@@ -6040,7 +6063,208 @@ body:not(.landing) .ad .meta,.crow-l>.ad .meta,#allHead:not([hidden])+#list>.ad 
   };
   setInterval(() => { if (isOpenEsv() && !document.hidden) load(); }, 30000);
 })();
+/* ===== Réactions (J'aime / J'adore), meilleurs produits et notifications du client ===== */
+(function () {
+  const me = () => user && user.id;
+  const say = m => window.bpSay ? window.bpSay(m) : alert(m);
+  const RX = { map: {}, uid: '__', busy: false };
+
+  /* ----- Réactions ----- */
+  window.rxInner = function (id) {
+    const r = RX.map[String(id)] || { aime: 0, adore: 0, mine: '' };
+    return `<button type="button" data-r="aime" class="${r.mine === 'aime' ? 'on' : ''}" aria-pressed="${r.mine === 'aime'}" aria-label="J'aime"><span class="e">👍</span><span>J'aime</span>${r.aime ? `<b class="n">${r.aime}</b>` : ''}</button>`
+      + `<button type="button" data-r="adore" class="love ${r.mine === 'adore' ? 'on' : ''}" aria-pressed="${r.mine === 'adore'}" aria-label="J'adore"><span class="e">❤️</span><span>J'adore</span>${r.adore ? `<b class="n">${r.adore}</b>` : ''}</button>`;
+  };
+  function rxPaint() { document.querySelectorAll('.rx[data-a]').forEach(el => { el.innerHTML = window.rxInner(el.dataset.a); }); }
+  async function rxLoad() {
+    if (!user || !sbReady || RX.busy) return; RX.busy = true;
+    try {
+      const map = {};
+      const r = await SB.rpc('ann_reactions_resume');
+      if (!r.error) (r.data || []).forEach(x => { map[String(x.annonce_id)] = { aime: +x.nb_aime || 0, adore: +x.nb_adore || 0, mine: x.ma_reaction || '' }; });
+      else {
+        const q = await SB.from('ann_reactions').select('annonce_id,user_id,type').limit(5000);
+        if (q.error) throw q.error;
+        (q.data || []).forEach(x => { const k = String(x.annonce_id), m = map[k] || (map[k] = { aime: 0, adore: 0, mine: '' }); if (x.type === 'adore') m.adore++; else m.aime++; if (x.user_id === me()) m.mine = x.type; });
+      }
+      RX.map = map; rxPaint();
+    } catch (e) {}
+    RX.busy = false;
+  }
+  async function rxToggle(id, type) {
+    if (!user) { say('Connectez-vous pour réagir aux publications.'); return; }
+    const k = String(id), old = RX.map[k] ? { ...RX.map[k] } : { aime: 0, adore: 0, mine: '' };
+    const r = RX.map[k] = { ...old };
+    if (old.mine) r[old.mine] = Math.max(0, r[old.mine] - 1);
+    const next = old.mine === type ? '' : type;
+    if (next) r[next]++;
+    r.mine = next; rxPaint();
+    try {
+      const q = next ? await SB.from('ann_reactions').upsert({ annonce_id: k, user_id: me(), type: next }, { onConflict: 'annonce_id,user_id' })
+                     : await SB.from('ann_reactions').delete().eq('annonce_id', k).eq('user_id', me());
+      if (q.error) throw q.error;
+    } catch (e) {
+      RX.map[k] = old; rxPaint();
+      const s = ((e && e.code) || '') + ' ' + ((e && e.message) || '');
+      say(/42P01|relation|schema cache|ann_reactions/i.test(s) ? "Les réactions ne sont pas encore activées : exécutez bustoplay_reactions.sql dans Supabase." : "Réaction impossible pour le moment. Réessayez.");
+    }
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.rx button[data-r]'); if (!b) return;
+    e.stopPropagation(); e.preventDefault();
+    rxToggle(b.closest('.rx').dataset.a, b.dataset.r);
+  }, true);
+  setInterval(() => { const id = (user && user.id) || ''; if (id !== RX.uid) { RX.uid = id; RX.map = {}; if (id) rxLoad(); else rxPaint(); } }, 1500);
+  setInterval(() => { if (!document.hidden) rxLoad(); }, 25000);
+
+  /* ----- Meilleurs produits (Espace client) ----- */
+  const T = { sort: 'pop', rows: [], busy: false };
+  const score = s => s.adore * 2 + s.aime + s.cmd * 3 + s.avis * s.moy;
+  function topRender() {
+    const box = $('tpList'); if (!box) return;
+    document.querySelectorAll('#tpSort button').forEach(b => b.classList.toggle('on', b.dataset.s === T.sort));
+    let rows = T.rows.slice();
+    if (T.sort === 'note') rows = rows.filter(x => x.s.avis > 0).sort((a, b) => b.s.moy - a.s.moy || b.s.avis - a.s.avis);
+    else if (T.sort === 'like') rows = rows.filter(x => x.s.aime + x.s.adore > 0).sort((a, b) => (b.s.aime + b.s.adore) - (a.s.aime + a.s.adore) || b.s.adore - a.s.adore);
+    else if (T.sort === 'cmd') rows = rows.filter(x => x.s.cmd > 0).sort((a, b) => b.s.cmd - a.s.cmd);
+    else rows = rows.sort((a, b) => score(b.s) - score(a.s));
+    rows = rows.slice(0, 30); T.shown = rows;
+    if (!rows.length) { box.innerHTML = '<div class="chat-empty">Aucun produit dans ce classement pour le moment.<br>Aimez ou notez des produits pour les voir apparaître ici 👍</div>'; return; }
+    box.innerHTML = rows.map((x, i) => {
+      const a = x.a, s = x.s, p0 = cssUrl(a.photos && a.photos[0]);
+      return `<article class="tp-card"><div class="tp-ph" data-i="${i}" ${p0 ? `style="background-image:url('${p0}')"` : ''}>${p0 ? '' : 'Pas de photo'}<span class="tp-rk">#${i + 1}</span></div>
+        <div class="tp-b"><h3>${esc(a.titre)}</h3><div class="price">${money(a.prix)}</div>
+        <div class="tp-st">${s.avis ? `<span class="tp-stars">${stars(s.moy)}</span> <b>${esc(s.moy.toFixed(1).replace('.', ','))}</b> <small>(${s.avis} avis)</small>` : '<small>Pas encore noté</small>'}</div>
+        <div class="tp-n"><span>👍 ${s.aime}</span><span>❤️ ${s.adore}</span><span>🛒 ${s.cmd}</span></div>
+        <div class="rx" data-a="${esc(a.id)}">${window.rxInner(a.id)}</div>
+        <button type="button" class="btn alt tp-see" data-i="${i}">Voir le produit</button></div></article>`;
+    }).join('');
+  }
+  window.bpLoadTop = async function () {
+    if (!user || !sbReady || T.busy) return; T.busy = true;
+    const box = $('tpList'); if (!T.rows.length) box.innerHTML = '<div class="chat-empty">Chargement…</div>';
+    try {
+      const stats = {};
+      const z = () => ({ aime: 0, adore: 0, avis: 0, moy: 0, cmd: 0 });
+      const r = await SB.rpc('ann_top_produits');
+      if (!r.error) (r.data || []).forEach(x => { stats[String(x.annonce_id)] = { aime: +x.nb_aime || 0, adore: +x.nb_adore || 0, avis: +x.nb_avis || 0, moy: +x.moyenne || 0, cmd: +x.nb_commandes || 0 }; });
+      else {
+        const [rr, av] = await Promise.all([Promise.resolve(SB.from('ann_reactions').select('annonce_id,type').limit(5000)).catch(() => ({})), Promise.resolve(SB.from('ann_avis').select('annonce_id,note').limit(5000)).catch(() => ({}))]);
+        ((rr && rr.data) || []).forEach(x => { const s = stats[String(x.annonce_id)] || (stats[String(x.annonce_id)] = z()); if (x.type === 'adore') s.adore++; else s.aime++; });
+        const sum = {};
+        ((av && av.data) || []).forEach(x => { const k = String(x.annonce_id), s = stats[k] || (stats[k] = z()); s.avis++; sum[k] = (sum[k] || 0) + (+x.note || 0); });
+        Object.keys(sum).forEach(k => { stats[k].moy = sum[k] / stats[k].avis; });
+      }
+      const q = await SB.from('ann_annonces').select('*, ann_categories(nom)').eq('statut', 'valide').order('cree_le', { ascending: false }).limit(400);
+      if (q.error) throw q.error;
+      const sh = await sellerIds();
+      T.rows = (q.data || []).filter(a => isSellerAd(a, sh)).map(a => ({ a, s: stats[String(a.id)] || z() })).filter(x => x.s.aime + x.s.adore + x.s.avis + x.s.cmd > 0);
+      topRender();
+    } catch (e) { box.innerHTML = '<div class="chat-empty">Impossible de charger les produits pour le moment.</div>'; }
+    T.busy = false;
+  };
+  document.querySelectorAll('#tpSort button').forEach(b => b.onclick = () => { T.sort = b.dataset.s; topRender(); });
+  $('tpList').addEventListener('click', e => {
+    const b = e.target.closest('.tp-see, .tp-ph'); if (!b) return;
+    const x = T.shown && T.shown[+b.dataset.i]; if (!x) return;
+    close('mEsp'); showAd(x.a);
+  });
+
+  /* ----- Notifications du client (cloche) ----- */
+  const isCl = () => !!user && accountRole() === 'client';
+  const cKey = () => 'bp_notifc_seen_' + (user ? user.id : '');
+  const cSeen = () => { try { let v = localStorage.getItem(cKey()); if (!v) { v = new Date().toISOString(); localStorage.setItem(cKey(), v); } return v; } catch (e) { return new Date().toISOString(); } };
+  const C = { tab: 'new', seenAtOpen: '', polled: false, busy: false };
+  async function myAdIds() {
+    const r = await SB.from('ann_annonces').select('id,titre').eq('user_id', me()).limit(200);
+    return r.error ? [] : (r.data || []);
+  }
+  window.cnPoll = async function () {
+    if (!isCl() || !sbReady || C.busy) return; C.busy = true;
+    try {
+      const seen = cSeen(); let n = 0;
+      const r = await SB.from('ann_annonces').select('id,user_id,role,cree_le').eq('statut', 'valide').gt('cree_le', seen).limit(200);
+      if (!r.error && (r.data || []).length) { const sh = await sellerIds(); n += r.data.filter(a => a.user_id !== me() && isSellerAd(a, sh)).length; }
+      const mine = await myAdIds();
+      if (mine.length) {
+        const q = await SB.from('ann_reactions').select('annonce_id,user_id,cree_le').in('annonce_id', mine.map(a => String(a.id))).neq('user_id', me()).gt('cree_le', seen).limit(200);
+        if (!q.error) n += (q.data || []).length;
+      }
+      if (n > ntNewN && C.polled) say(n === 1 ? 'Nouvelle notification' : n + ' nouvelles notifications');
+      ntNewN = n; C.polled = true; ntBadge();
+    } catch (e) {}
+    C.busy = false;
+  };
+  setInterval(() => { if (isCl() && !document.hidden) window.cnPoll(); }, 30000);
+  const STAT = { commandee: 'Commandée', paiement_declare: 'Paiement déclaré', payee: 'Payée', arrivee: 'Arrivée', livree: 'Livrée', annulee: 'Annulée' };
+  async function cnRender() {
+    const box = $('cnBody'), tab = C.tab; if (!box) return;
+    document.querySelectorAll('#cnTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    box.innerHTML = '<p class="nt-empty">Chargement…</p>';
+    const bad = m => { if (tab === C.tab) box.innerHTML = '<p class="nt-empty">' + m + '</p>'; };
+    try {
+      if (tab === 'new') {
+        const r = await SB.from('ann_annonces').select('*, ann_categories(nom)').eq('statut', 'valide').order('cree_le', { ascending: false }).limit(200);
+        if (r.error) return bad('Impossible de charger les nouveautés.');
+        const sh = await sellerIds(), list = (r.data || []).filter(a => a.user_id !== me() && isSellerAd(a, sh)).slice(0, 30);
+        if (tab !== C.tab) return; if (!list.length) return bad('Aucune nouveauté pour le moment.');
+        box.innerHTML = list.map((a, i) => { const nw = C.seenAtOpen && new Date(a.cree_le) > new Date(C.seenAtOpen), p0 = cssUrl(a.photos && a.photos[0]);
+          return `<div class="nt-row${nw ? ' new' : ''}"><span class="nt-av cn-ph" ${p0 ? `style="background-image:url('${p0}')"` : ''}>${p0 ? '' : '🛍️'}</span><div class="nt-t"><b>${esc(a.titre)}${nw ? '<em>Nouveau</em>' : ''}</b><span>${esc(money(a.prix))}</span><small>Publié ${esc(ago(a.cree_le))}</small></div><div class="nt-b"><button type="button" class="btn cta" data-v="${i}">Voir</button></div></div>`; }).join('');
+        box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { close('mNotifC'); showAd(list[+b.dataset.v]); });
+      } else if (tab === 'cmd') {
+        const r = await SB.from('ann_commandes').select('*').eq('acheteur_id', me()).order('cree_le', { ascending: false }).limit(30);
+        if (r.error) return bad('Impossible de charger vos commandes.');
+        const list = r.data || []; if (tab !== C.tab) return; if (!list.length) return bad("Vous n'avez pas encore passé de commande.");
+        box.innerHTML = list.map(o => { const p0 = cssUrl(o.annonce_photo);
+          return `<div class="nt-row"><span class="nt-av cn-ph" ${p0 ? `style="background-image:url('${p0}')"` : ''}>${p0 ? '' : '🛒'}</span><div class="nt-t"><b>${esc(o.annonce_titre || 'Commande')}</b><span>${esc(STAT[o.statut] || String(o.statut || ''))}${o.prix != null && o.prix !== '' ? ' · ' + esc(money(o.prix)) : ''}</span><small>${esc(ago(o.cree_le))}</small></div></div>`; }).join('');
+      } else {
+        const mine = await myAdIds();
+        if (!mine.length) return bad("Publiez une commande : les réactions des autres apparaîtront ici.");
+        const q = await SB.from('ann_reactions').select('annonce_id,user_id,type,cree_le').in('annonce_id', mine.map(a => String(a.id))).neq('user_id', me()).order('cree_le', { ascending: false }).limit(60);
+        if (q.error) return bad('Les réactions ne sont pas encore activées.');
+        const list = q.data || []; if (tab !== C.tab) return; if (!list.length) return bad('Personne n\'a encore réagi à vos publications.');
+        const map = await ntProfiles(list.map(x => x.user_id)), tt = {}; mine.forEach(a => tt[String(a.id)] = a.titre);
+        box.innerHTML = list.map(x => { const p = map[x.user_id] || {}, nom = p.nom || 'Quelqu\'un', nw = C.seenAtOpen && new Date(x.cree_le) > new Date(C.seenAtOpen);
+          return `<div class="nt-row${nw ? ' new' : ''}">${ntAv(p, nom)}<div class="nt-t"><b>${esc(nom)}${nw ? '<em>Nouveau</em>' : ''}</b><span>${x.type === 'adore' ? '❤️ a adoré' : '👍 a aimé'} « ${esc(tt[String(x.annonce_id)] || 'votre publication')} »</span><small>${esc(ago(x.cree_le))}</small></div></div>`; }).join('');
+      }
+    } catch (e) { bad('Impossible de charger les notifications.'); }
+  }
+  document.querySelectorAll('#cnTabs button').forEach(b => b.onclick = () => { C.tab = b.dataset.t; cnRender(); });
+  window.cnOpen = function () {
+    C.seenAtOpen = cSeen(); C.tab = 'new'; open('mNotifC'); cnRender();
+    try { localStorage.setItem(cKey(), new Date().toISOString()); } catch (e) {} ntNewN = 0; ntBadge();
+  };
+})();
 </script>
+<style id="reactionsV35_7">
+/* ===== v35.7 · Réactions, meilleurs produits, notifications client ===== */
+.rx{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px 2px}
+.rx.rx-det{padding:10px 0 4px}
+.rx button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1.5px solid #f2d3b0;background:var(--card,#fff);color:var(--ink,#2b1a0d);font:700 .84rem/1 inherit;cursor:pointer;transition:transform .15s,background .15s}
+.rx button .e{font-size:1.1rem;line-height:1}
+.rx button .n{font-weight:800;min-width:1ch}
+.rx button:active{transform:scale(.92)}
+.rx button.on{background:linear-gradient(145deg,#ffa534,#f26a0f);color:#fff;border-color:transparent;transform:scale(1.04)}
+.rx button.love.on{background:linear-gradient(145deg,#ff6b81,#e0245e)}
+:root[data-th="sombre"] .rx button:not(.on){border-color:#4a3626}
+#espTop:not([hidden]){flex:1;min-height:0;overflow-y:auto}
+.tp-sort{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.tp-sort button{flex:none;padding:8px 14px;border-radius:999px;border:1.5px solid #f6d3b0;background:var(--card,#fff);color:var(--ink);font-weight:800;font-size:.86rem;cursor:pointer}
+.tp-sort button.on{background:linear-gradient(145deg,#ffa534,#f26a0f);color:#fff;border-color:transparent}
+#tpList{display:grid;gap:12px;padding:2px}
+.tp-card{display:flex;gap:12px;border:1.5px solid #f6d3b0;border-radius:18px;background:var(--card,#fff);overflow:hidden}
+.tp-ph{position:relative;flex:none;width:112px;min-height:150px;background:#fbeedd center/cover no-repeat;display:grid;place-items:center;color:#a5541a;font-size:.8rem;cursor:pointer}
+.tp-rk{position:absolute;left:8px;top:8px;padding:2px 9px;border-radius:999px;background:#f26a0f;color:#fff;font-weight:800;font-size:.8rem}
+.tp-b{flex:1;min-width:0;padding:10px 12px 12px 0}
+.tp-b h3{margin:0 0 2px;font-size:1rem;overflow-wrap:anywhere}
+.tp-st{margin:4px 0;font-size:.88rem}
+.tp-stars{color:#f5a300;letter-spacing:1px}
+.tp-n{display:flex;gap:12px;font-size:.84rem;color:var(--muted);margin-bottom:2px}
+.tp-b .rx{padding:6px 0 8px}
+.tp-see{padding:7px 16px;font-size:.86rem}
+.cn-ph{background:#fbeedd center/cover no-repeat;font-size:1.2rem}
+#mNotifC .box{margin:auto;max-width:min(560px,100%);max-height:calc(100dvh - 32px);overflow-y:auto}
+</style>
 <style id="gereClientV35_6">
 /* ===== v35.6 · Géré client ===== */
 #mEsv #esvAnnuaire{flex:1;min-height:0;overflow-y:auto}
