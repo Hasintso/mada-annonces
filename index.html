@@ -7333,7 +7333,7 @@ const short = id => 'BP-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase
 const isV = () => accountRole() === 'vendeur';
 const stars = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
 const noTable = m => /relation|does not exist|schema cache|function/i.test(m || '');
-let rows = [], nm = {}, avisSet = new Set(), avNote = 0, avCmd = null;
+let rows = [], nm = {}, avisSet = new Set(), avNote = 0, avCmd = null, wbal = 0;
 ['mOrders', 'mAvis'].forEach(id => { const m = $(id);
   m.querySelectorAll('[data-close]').forEach(b => b.onclick = () => close(id));
   m.addEventListener('mousedown', e => { if (e.target === m) close(id); }); });
@@ -7360,15 +7360,20 @@ function payForm(o) {
     <input class="pr" maxlength="40" placeholder="Référence du transfert (reçue par SMS)">
     <div class="oa"><button type="button" class="btn cta" data-o="pay">J'ai payé</button><button type="button" class="btn plain" data-o="del">Annuler la commande</button></div></div>`;
 }
+function walletPay(o) {
+  if (!(Number(o.prix) > 0)) return '';
+  const ok = wbal >= Number(o.prix);
+  return `<div class="pay"><p style="margin:0"><b>Paiement sécurisé Bustoplay</b> : payez tout de suite avec votre portefeuille (solde : <b>${esc(money(wbal))}</b>). L'argent reste en sécurité jusqu'à la réception de la commande.</p><div class="oa">${ok ? '<button type="button" class="btn cta" data-o="wpay">Payer avec mon portefeuille</button>' : '<button type="button" class="btn cta" data-o="recharge">Recharger mon portefeuille</button>'}</div></div>`;
+}
 function card(o, i) {
   const who = nm[isV() ? o.acheteur_id : o.vendeur_id] || (isV() ? 'Client' : 'Vendeur');
   const head = `<div class="oc-h">${safeUrl(o.annonce_photo) ? `<img src="${esc(o.annonce_photo)}" alt="" loading="lazy">` : ''}<div><b>${esc(o.annonce_titre)}</b><div class="meta">${isV() ? 'Client' : 'Vendeur'} : ${esc(who)} · ${esc(money(o.prix))} · ${esc(ago(o.cree_le))}</div><span class="ost s-${esc(o.statut)}">${esc(ST[o.statut] || o.statut)}</span></div></div>`;
   let b = '';
   if (isV()) {
     if (o.livree_le) b = '<p class="meta">Vous avez marqué cette commande comme livrée' + (o.statut === 'arrivee' ? ', et le client confirme qu\'elle est arrivée ✓' : '') + '.</p>';
-    else if (o.statut === 'payee' || o.statut === 'arrivee') b = '<p class="meta">Paiement reçu par Bustoplay : vous pouvez livrer.</p><div class="oa"><button type="button" class="btn cta" data-o="livree">Commande livrée</button></div>';
+    else if (o.statut === 'payee' || o.statut === 'arrivee') b = '<p class="meta">Paiement reçu par Bustoplay : vous pouvez livrer.' + (Number(o.sequestre) > 0 ? ' ' + money(o.sequestre) + ' sont gardés en sécurité : ils arrivent dans votre portefeuille quand le client confirme la réception (ou 3 jours après votre livraison).' : '') + '</p><div class="oa"><button type="button" class="btn cta" data-o="livree">Commande livrée</button>' + (Number(o.sequestre) > 0 && o.statut === 'payee' ? '<button type="button" class="btn plain" data-o="refund">Rembourser le client</button>' : '') + '</div>';
     else b = '<p class="meta">En attente du paiement du client : ne livrez pas encore.</p>';
-  } else if (o.statut === 'commandee') b = payForm(o);
+  } else if (o.statut === 'commandee') b = walletPay(o) + payForm(o);
   else if (o.statut === 'paiement_declare') b = `<p class="meta">Paiement déclaré (${esc(o.paiement_moyen || '')}, réf. ${esc(o.paiement_ref || '')}). Bustoplay le vérifie : revenez ici pour voir la confirmation.</p>`;
   else if (o.statut === 'payee') b = '<p class="meta">Paiement confirmé ✓' + (o.livree_le ? ' · le vendeur indique avoir livré.' : '.') + ' Quand vous avez reçu la commande, touchez le bouton.</p><div class="oa"><button type="button" class="btn cta" data-o="arrivee">Commande arrivée</button></div>';
   else if (o.statut === 'arrivee') b = '<p class="meta">Commande arrivée ✓. Comment ça s\'est passé ?</p><div class="oa">' + (avisSet.has(o.id) ? '<span class="meta">Merci pour votre avis ✓</span>' : '<button type="button" class="btn cta" data-o="avis">Donner un avis</button>') + '<button type="button" class="btn plain" data-o="report">Signaler un problème</button></div>';
@@ -7379,7 +7384,9 @@ async function loadOrders() {
   try {
     const r = await SB.from('ann_commandes').select('*').eq(isV() ? 'vendeur_id' : 'acheteur_id', user.id).order('cree_le', { ascending: false }).limit(100);
     if (r.error) { L.innerHTML = '<p class="msg"></p>'; L.firstChild.textContent = noTable(r.error.message) ? 'Les commandes ne sont pas encore activées sur ce site.' : r.error.message; return; }
-    rows = r.data || []; nm = await bpNames(rows.map(x => isV() ? x.acheteur_id : x.vendeur_id));
+    rows = r.data || [];
+    if (!isV()) { try { const w = await SB.from('ann_wallets').select('solde').eq('user_id', user.id).maybeSingle(); wbal = (w.data && +w.data.solde) || 0; } catch (e) { wbal = 0; } }
+    nm = await bpNames(rows.map(x => isV() ? x.acheteur_id : x.vendeur_id));
     avisSet = new Set();
     if (!isV() && rows.length) { const a = await SB.from('ann_avis').select('commande_id').in('commande_id', rows.map(x => x.id)); (a.data || []).forEach(x => avisSet.add(x.commande_id)); }
     L.innerHTML = rows.length ? rows.map(card).join('') : '<p class="meta">' + (isV() ? 'Aucune commande reçue pour le moment.' : 'Aucune commande pour le moment. Touchez « Commander » sur une annonce.') + '</p>';
@@ -7394,9 +7401,10 @@ $('ordList').onclick = async e => {
   if (act === 'pay') { const ref = c.querySelector('.pr').value.trim(); if (ref.length < 4) { alert('Écrivez la référence du transfert (au moins 4 caractères).'); return; } b.disabled = true;
     const r = await SB.rpc('ann_cmd_declarer_paiement', { p_id: o.id, p_moyen: c.querySelector('.pm').value, p_ref: ref });
     if (r.error) { alert('Action impossible : ' + r.error.message); b.disabled = false; return; } loadOrders(); return; }
-  const msg = { del: 'Annuler cette commande ?', arrivee: 'Confirmez-vous avoir bien reçu la commande ?', livree: 'Confirmez-vous avoir livré cette commande ?' }[act]; if (!msg || !confirm(msg)) return;
+  if (act === 'recharge') { window.bpOpenWallet && window.bpOpenWallet('depot'); return; }
+  const msg = { wpay: 'Payer cette commande avec votre portefeuille ? L\'argent est gardé par Bustoplay jusqu\'à la réception.', refund: 'Rembourser le client ? L\'argent retourne dans son portefeuille.', del: 'Annuler cette commande ?', arrivee: 'Confirmez-vous avoir bien reçu la commande ?', livree: 'Confirmez-vous avoir livré cette commande ?' }[act]; if (!msg || !confirm(msg)) return;
   b.disabled = true;
-  const r = act === 'del' ? await SB.from('ann_commandes').delete().eq('id', o.id) : await SB.rpc(act === 'arrivee' ? 'ann_cmd_arrivee' : 'ann_cmd_livree', { p_id: o.id });
+  const r = act === 'del' ? await SB.from('ann_commandes').delete().eq('id', o.id) : await SB.rpc({ arrivee: 'bp_cmd_arrivee', livree: 'ann_cmd_livree', wpay: 'bp_payer_portefeuille', refund: 'bp_rembourser' }[act], { p_id: o.id });
   if (r.error) { alert('Action impossible : ' + r.error.message); b.disabled = false; return; } loadOrders();
 };
 
@@ -7617,10 +7625,14 @@ $('mnOrders').onclick = () => { if (typeof setMenu === 'function') setMenu(false
   async function load() {
     var c = sb(), u = me(); if (!c || !u) return false;
     try {
+      try { await c.rpc('bp_liberer_auto'); } catch (x) {}
       var w = await c.from('ann_wallets').select('solde').eq('user_id', u.id).maybeSingle();
       state.solde = (w && w.data && +w.data.solde) || 0;
       var t = await c.from('ann_wallet_tx').select('*').eq('user_id', u.id).order('cree_le', { ascending: false }).limit(50);
       state.tx = (t && t.data) || [];
+      try { var o = await c.from('ann_wallet_ops').select('*').eq('user_id', u.id).order('cree_le', { ascending: false }).limit(50);
+        state.tx = state.tx.concat(((o && o.data) || []).map(function (y) { return { type: y.type, montant: y.montant, statut: 'valide', cree_le: y.cree_le, note: y.titre, operateur: '' }; }))
+          .sort(function (a, b) { return new Date(b.cree_le) - new Date(a.cree_le); }); } catch (x) {}
       state.pending = state.tx.filter(function (x) { return x.statut === 'en_attente' && x.type === 'retrait'; })
         .reduce(function (s, x) { return s + (+x.montant || 0); }, 0);
       return true;
@@ -7676,9 +7688,9 @@ $('mnOrders').onclick = () => { if (typeof setMenu === 'function') setMenu(false
     if (!state.tx.length) { ul.innerHTML = '<li class="wl-empty">Aucun mouvement pour le moment. Rechargez votre portefeuille pour commencer.</li>'; return; }
     var lbl = { en_attente: 'En attente', valide: 'Validé', refuse: 'Refusé' };
     ul.innerHTML = state.tx.map(function (x) {
-      var dep = x.type === 'depot';
+      var dep = x.type === 'depot' || x.type === 'vente' || x.type === 'remboursement';
       return '<li class="wl-it"><span class="wl-ic ' + (dep ? 'in' : 'out') + '">' + (dep ? '+' : '−') + '</span>'
-        + '<span class="wl-mid"><b>' + (dep ? 'Recharge' : x.type === 'retrait' ? 'Retrait' : 'Ajustement') + ' · ' + e(WL_NAMES[x.operateur] || '') + '</b>'
+        + '<span class="wl-mid"><b>' + ({ depot: 'Recharge', vente: 'Vente encaissée', remboursement: 'Remboursement', paiement: 'Paiement commande', retrait: 'Retrait' }[x.type] || 'Ajustement') + (x.operateur ? ' · ' + e(WL_NAMES[x.operateur] || '') : '') + '</b>'
         + '<small>' + new Date(x.cree_le).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (x.note ? ' · ' + e(x.note) : '') + '</small></span>'
         + '<span class="wl-amt ' + (dep ? 'in' : 'out') + '">' + (dep ? '+' : '−') + fmt(x.montant) + '<span class="wl-st ' + e(x.statut) + '">' + (lbl[x.statut] || '') + '</span></span></li>';
     }).join('');
@@ -7828,6 +7840,7 @@ $('mnOrders').onclick = () => { if (typeof setMenu === 'function') setMenu(false
     if (ev.target.closest('#wlWCancel') || ev.target.closest('#wlWDone')) { endWait(); return; }
     var a = ev.target.closest('.wl-adm button'); if (a) { traiter(a.dataset.tx, a.dataset.a === '1', a); }
   });
+  window.bpOpenWallet = openWallet;
   $$('wlClose').onclick = function () { $$('mWallet').classList.remove('open'); };
   $$('mWallet').addEventListener('mousedown', function (ev) { if (ev.target === this) this.classList.remove('open'); });
   $$('wlDGo').onclick = sendDepot; $$('wlAGo').onclick = payAuto; $$('wlRGo').onclick = sendRetrait;
